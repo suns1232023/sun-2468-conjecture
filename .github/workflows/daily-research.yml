@@ -1,0 +1,200 @@
+name: Sun2468 Daily Research
+
+on:
+  schedule:
+    # 18:00 UTC = 02:00 GMT+8 (next day)
+    - cron: "0 18 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sun2468-daily-research
+  cancel-in-progress: false
+
+jobs:
+  daily-research:
+    name: Daily Verification and Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Create output directory
+        run: mkdir -p daily-output
+
+      - name: Run Sun2468 verification
+        id: verification
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+
+          python src/verify_n_star.py \
+            2>&1 | tee daily-output/verification.log
+
+          RESULT=${PIPESTATUS[0]}
+
+          echo "$RESULT" > daily-output/exit-code.txt
+          echo "exit_code=$RESULT" >> "$GITHUB_OUTPUT"
+
+          exit 0
+
+      - name: Generate Markdown report
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import os
+
+          out = Path("daily-output")
+          out.mkdir(exist_ok=True)
+
+          exit_file = out / "exit-code.txt"
+          log_file = out / "verification.log"
+
+          if exit_file.exists():
+              exit_code = int(exit_file.read_text().strip())
+              status = "PASS" if exit_code == 0 else "FAIL"
+          else:
+              exit_code = None
+              status = "NOT COMPLETED"
+
+          timestamp = datetime.now(timezone.utc).isoformat()
+          sha = os.getenv("GITHUB_SHA", "unknown")
+          run_id = os.getenv("GITHUB_RUN_ID", "unknown")
+
+          log = (
+              log_file.read_text(errors="replace")
+              if log_file.exists()
+              else "No verification log available."
+          )
+
+          report = f"""# Sun2468 Daily Verification
+
+          ## Execution information
+
+          - Timestamp (UTC): {timestamp}
+          - Commit SHA: {sha}
+          - GitHub Run ID: {run_id}
+          - Status: {status}
+          - Exit code: {exit_code}
+
+          ## Verification scope
+
+          - Canonical representation verification
+          - Existing repository regression checks
+          - N* existence verification
+          - Neighbor representation counts
+
+          ## Evidence classification
+
+          This run is a repository-level computational check.
+
+          It is not an independent external verification,
+          a Lean formal proof, or a new counterexample search.
+
+          ## Execution log
+
+          ```text
+          {log[-30000:]}
+          ```
+          """
+
+          (out / "daily-report.md").write_text(
+              report,
+              encoding="utf-8"
+          )
+
+          print(f"Report generated: {status}")
+          PY
+
+      - name: Upload research artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sun2468-daily-${{ github.run_id }}
+          path: daily-output/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Notify Slack
+        if: always()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: >-
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOB_STATUS: ${{ steps.verification.outputs.exit_code }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          webhook = os.getenv("SLACK_WEBHOOK_URL", "")
+
+          if not webhook:
+              print("Slack webhook not configured; skipping.")
+              raise SystemExit(0)
+
+          exit_code = os.getenv("JOB_STATUS", "")
+
+          if exit_code == "0":
+              status = "PASS"
+          elif exit_code:
+              status = "FAIL"
+          else:
+              status = "NOT COMPLETED"
+
+          text = (
+              "*Sun2468 Daily Verification*\n"
+              f"Status: {status}\n"
+              f"Run: {os.getenv('RUN_URL')}\n"
+              "Scope: Existing computational regressions\n"
+              "Full logs and Markdown report are available "
+              "in the GitHub Actions artifacts."
+          )
+
+          data = json.dumps({"text": text}).encode("utf-8")
+
+          request = urllib.request.Request(
+              webhook,
+              data=data,
+              headers={"Content-Type": "application/json"},
+              method="POST"
+          )
+
+          with urllib.request.urlopen(
+              request,
+              timeout=20
+          ) as response:
+              print("Slack response:", response.status)
+          PY
+
+      - name: Mark failed verification
+        if: always()
+        env:
+          EXIT_CODE: ${{ steps.verification.outputs.exit_code }}
+        run: |
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "Sun2468 verification failed or did not run."
+            exit 1
+          fi
