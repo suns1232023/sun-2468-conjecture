@@ -1,0 +1,50 @@
+{
+  "schema_version": "2.0",
+  "baseline_file": "research/baseline.json",
+  "status": "dual_path_handoff_pending",
+  "last_updated_utc": null,
+  "path_A": {
+    "last_completed_version": "V48.17",
+    "verified_from_source_memorandum": true,
+    "post_n_star_contiguous": {
+      "start": 896315812331400,
+      "end": 896316933331399,
+      "integer_count": 1121000000,
+      "zeros_found": 0
+    },
+    "low_tail_contiguous": {"start": 1, "end": 120000000, "zeros_found": 0},
+    "next_start": 896316933331400,
+    "next_end": null,
+    "window_limit_integers": 10000000,
+    "new_runs": [],
+    "checkpoint": {"path": null, "sha256": null, "imported": false, "resume_tested": false},
+    "required_next_action": "Import frozen V48.17 source and certificates; verify hashes and run a bounded smoke test before extension"
+  },
+  "path_B": {
+    "last_engine": "V44z25c",
+    "summary_version": "V44z25d",
+    "reported_new_evaluations": 4271766,
+    "reported_cumulative_evaluations_approx": 86392406,
+    "verified_unique_coverage": [],
+    "reported_interval_pending_audit": [1, 11500000],
+    "next_cursor": null,
+    "checkpoint": {"expected_file": "v44z25c_checkpoint.json", "imported": false, "validated": false, "sha256": null},
+    "new_runs": [],
+    "required_next_action": "Import original V44 engine, checkpoint, results and logs; reconcile definitions, counts, range boundaries and conflicts before any resume"
+  },
+  "common_regression_gate": {
+    "expected": {"R_1": 1, "R_n_star_minus_1": 89, "R_n_star": 0, "R_n_star_plus_1": 67},
+    "latest_run_id": null,
+    "passed_for_new_search_engine": null
+  },
+  "candidate_register": [],
+  "update_rules": {
+    "separate_path_ledgers": true,
+    "record_exact_closed_interval_endpoints": true,
+    "record_examined_integers_and_parameter_tuples_separately": true,
+    "require_exit_code_log_hash_and_code_sha": true,
+    "do_not_advance_cursor_on_partial_or_failed_run": true,
+    "do_not_merge_V44_log_claims_into_V48_certificates": true,
+    "do_not_overwrite_previous_checkpoint_without_rollback": true
+  }
+}
