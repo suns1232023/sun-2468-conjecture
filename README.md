@@ -21,6 +21,8 @@ This repository provides locally archived verification code, algebraic diagnosti
 Tracks and supersedes the repository documentation associated with preprints V40.5, V46.0, V47.0, and V48.0.
  
 > **V48.1 key correction:** The A306462 main-term exponent is **17/60 = 0.2833…**, not 0.30 as stated in V47. All documentation has been updated accordingly.
+
+> **Post-V48.1 implementation note (December 2026; not a new preprint version):** `src/verify_n_star.py` now uses the canonical index minima `W >= 2`, `X >= 3`, `Y >= 5`, and `Z >= 7`, includes each zero-valued boundary term once, keeps existence checking separate from exact representation counting, and returns witnesses as indices. These changes correct the implementation without changing the mathematical definition. Its V23.4 citation, and the V23.4 citations in `src/cantor_diagnostic.py`, denote historical provenance; V48.1 remains the current documentation/preprint version. The new count regression checks are repository-level computational checks, not an independent checker or formal proof.
  
 ---
  
@@ -201,7 +203,7 @@ The exact computational counts are:
  
 $$R(n^* - 1) = 89 \quad \text{and} \quad R(n^* + 1) = 67$$
  
-> **Reproducibility note:** Full independent reproduction of these counts requires approximately several hours of CPU time per value at $n^*$ scale and has not been completed in the V48.1 revision. These values are reported from the original audit programs and are classified `[COMP_VERIF]` on the basis of those programs and the external checker [6]. This is explicitly noted as `[OPEN P7]`.
+> **Reproducibility note:** Full independent reproduction of these counts was not completed in the V48.1 revision. A post-V48.1 repository code update adds exact count regression checks; these reproduce the documented values in this implementation but do not constitute an independent checker or formal proof. Independent external reproduction remains `[OPEN P7]`.
  
 ---
  
@@ -428,7 +430,7 @@ assert N % 385 == 229 and N % 5005 == 4464
 assert 8*N + 1 == 7_170_526_498_651_193
 ```
  
-> **Note:** The full counts $R(N-1) = 89$, $R(N) = 0$, $R(N+1) = 67$ require approximately several hours of CPU time per value at $n^*$ scale. These values are reported from the original audit programs (`[COMP_VERIF]`). Independent reproduction is `[OPEN P7]`.
+> **Note:** The V48.1 revision reported the full counts $R(N-1) = 89$, $R(N) = 0$, and $R(N+1) = 67$ from the original audit programs. The post-V48.1 verifier includes exact regression checks for these counts; independent external reproduction remains `[OPEN P7]`.
  
 ---
  
@@ -473,7 +475,7 @@ The thicker main term and higher $S_{\min}$ make zeros less plausible for A30646
 | A306462: no zero for $n \le 10^8$ | ✅ Computationally verified |
 | External Lean proof | ✅ Available externally (sorry remain) |
 | Repository-local Lean proof | 🔄 Not yet integrated |
-| Full independent reproduction of $R(n^* \pm 1)$ | 🔄 Not completed (cost ~hours/value) — `[OPEN P7]` |
+| Full independent reproduction of $R(n^* \pm 1)$ | 🔄 External independent reproduction remains open; repository count regression checks are available post-V48.1 — `[OPEN P7]` |
 | Multi-kernel archival package | 🔄 Incomplete |
 | Second-counterexample search package | 🔄 Incomplete |
 | Analytic explanation of isolated gap | ❓ Open |
@@ -514,7 +516,7 @@ The repository contains the locally archived reference implementation and suppor
 | P4 | Can the external Lean proof be independently reproduced and archived here? | `[REPRO]` |
 | P5 | Why did different implementations report different triple counts? | ✅ Closed — convention mismatch |
 | P6 | Can the complete multi-kernel verification suite be archived? | `[REPRO]` |
-| P7 | Can $R(n^*-1) = 89$, $R(n^*) = 0$, $R(n^*+1) = 67$ be independently reproduced? | `[OPEN]` — cost ~hours/value |
+| P7 | Can $R(n^*-1) = 89$, $R(n^*) = 0$, $R(n^*+1) = 67$ be independently reproduced? | `[OPEN]` — repository regression checks are available; independent external reproduction remains outstanding |
 | P8 | Is the set of counterexamples finite? | `[OPEN]` |
 | P9 | What general principles govern representations by mixed even-degree binomial sums? | `[OPEN]` |
 | P10 | Can the exception-set bound `#{n ≤ X : R(n) = 0} ≪ X^(23/24)` be proved? | `[OPEN]` |
