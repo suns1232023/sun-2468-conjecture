@@ -1,60 +1,66 @@
 {
-  "schema_version": "1.0",
-  "baseline_id": "SUN2468-V48.1-POST-IMPLEMENTATION",
-  "purpose": "Canonical definition and evidence baseline; not a daily progress log",
-  "repository": {
-    "url": "https://github.com/suns1232023/sun-2468-conjecture",
-    "default_branch": "main",
-    "reference_commit_sha": "644d9291c15cb411b880aa4af1fb6e0ba724603e",
-    "reference_commit_note": "Previously inspected repository snapshot; update after confirming the merged correction commit.",
-    "documentation_version": "V48.1",
-    "implementation_note": "Post-V48.1 canonical-boundary correction; historical source citations to V23.4 retained"
-  },
-  "problem": {
-    "name": "Sun's (2,4,6,8) binomial representation problem",
-    "oeis_id": "A306477",
-    "definition": "n = C(W,2) + C(X,4) + C(Y,6) + C(Z,8)",
+  "schema_version": "2.0",
+  "baseline_id": "SUN2468-DUAL-PATH-2026-12-28",
+  "source_document": "Sun 2468 研究进度备忘录：Research Baseline.md",
+  "source_date": "2026-12-28",
+  "repository": "https://github.com/suns1232023/sun-2468-conjecture",
+  "canonical_definition": {
+    "formula": "n = C(W,2) + C(X,4) + C(Y,6) + C(Z,8)",
     "index_minima": {"W": 2, "X": 3, "Y": 5, "Z": 7},
-    "zero_boundary_rule": "Count each permitted zero-valued boundary index exactly once for each degree.",
-    "arithmetic": "exact integer arithmetic",
-    "representation_count": "R(n) counts distinct admissible index tuples (W,X,Y,Z)."
+    "zero_boundary_rule": "Each legal zero-valued boundary term is included exactly once",
+    "representation_count": "Number of admissible ordered index tuples",
+    "exact_arithmetic_required": true,
+    "other_conventions_not_interchangeable": ["extended", "perm", "sub"]
   },
-  "known_counterexample": {
+  "anchor": {
     "n_star": 896315812331399,
-    "counts": {"n_star_minus_1": 89, "n_star": 0, "n_star_plus_1": 67},
-    "status": "repository-level computationally verified",
-    "external_independent_reproduction": "open",
-    "formal_proof_status": "not established by repository regression tests",
-    "evidence_class": "COMP_VERIF",
-    "verification_notes": [
-      "The corrected repository verifier reportedly passed exact regression counts.",
-      "Successful CI and repository regression tests do not close independent reproduction item P7."
-    ]
+    "R_n_star_minus_1": 89,
+    "R_n_star": 0,
+    "R_n_star_plus_1": 67,
+    "evidence": "computational certification; no completed end-to-end local Lean proof"
   },
-  "regression_expectations": [
-    {"input": "1", "expected_R": 1},
-    {"input": "N*-1", "expected_R": 89},
-    {"input": "N*", "expected_R": 0},
-    {"input": "N*+1", "expected_R": 67}
-  ],
-  "evidence_policy": {
-    "candidate": "A search lead that has not passed complete verification.",
-    "computationally_verified": "An exact exhaustive check over all admissible parameter bounds, with reproducible code and logs.",
-    "independently_reproduced": "Verified using a separately implemented computation and recorded evidence.",
-    "formally_verified": "A complete machine-checked proof without unresolved proof gaps.",
-    "rule": "Do not upgrade evidence status without the corresponding supporting artifact."
+  "paths": {
+    "A": {
+      "label": "V48 exact contiguous window counts",
+      "latest_complete_local_version": "V48.17",
+      "method": "C++17 exact batch counting of canonical R(n)",
+      "evidence": "Local source, frozen inputs, raw JSON, verifier and SHA-256 manifest described in source memorandum",
+      "verified_contiguous_intervals_reported": [
+        {"start": 1, "end": 120000000, "zero_count": 0, "scope": "low-tail chain"},
+        {"start": 896315812331400, "end": 896316933331399, "count": 1121000000, "zero_count": 0, "scope": "post-N* chain"}
+      ],
+      "next_start": 896316933331400,
+      "candidate_status": "No second zero in completed post-N* chain",
+      "execution_constraint": "V48.17 backend: 1 <= L <= U <= 10^15; maximum 10^7 integers per window",
+      "evidence_files": ["v48_17_design.json", "v48_17_window.cpp", "v48_17_replication.json", "v48_17_continuation.json", "verify_v48_17.py", "v48_17_verified.json", "v48_12_search_certificate.json"],
+      "artifacts_imported_into_repository": false
+    },
+    "B": {
+      "label": "V44z25 multi-strategy and structural diagnostics",
+      "latest_engine": "V44z25c",
+      "summary_only": "V44z25d",
+      "method": "Python targeted, random, CRT, neighborhood, modular and structural searches",
+      "reported_new_evaluations": 4271766,
+      "reported_total_from_prior_baseline_approx": 86392406,
+      "conflicting_summary_total_approx": 90192406,
+      "reported_low_interval": {"start": 1, "end": 11500000, "status": "unverified_log_claim"},
+      "next_cursor": null,
+      "checkpoint_status": "original checkpoint not imported or validated",
+      "required_checkpoint": "v44z25c_checkpoint.json",
+      "candidate_status": "No independently confirmed new counterexample",
+      "known_conflicts": ["small-n R labels", "R=2 labels", "S46 modulo-7 full-image claim", "neighborhood R labels", "evaluation totals and interval boundaries"],
+      "artifacts_imported_into_repository": false
+    }
   },
-  "open_questions": [
-    {"id": "P7", "topic": "Independent external reproduction of key counts", "status": "open"},
-    {"id": "SECOND_COUNTEREXAMPLE", "topic": "Search for a second independent counterexample", "status": "open"},
-    {"id": "FORMALIZATION", "topic": "End-to-end local formal verification", "status": "open"}
-  ],
-  "operational_rules": {
-    "daily_progress_file": "research/progress.json",
-    "checkpoint_directory": "research/checkpoints/",
-    "report_directory": "research/reports/",
-    "do_not_infer_exhaustive_coverage_from_total_checks": true,
-    "do_not_overwrite_baseline_automatically": true,
-    "on_discrepancy": "Stop claims of confirmation; record the discrepancy, code version, definition, and reproducible evidence for review."
+  "research_constraints": {
+    "never_add_path_A_coverage_to_path_B_evaluations": true,
+    "never_infer_contiguous_coverage_from_sparse_evaluations": true,
+    "never_rank_versions_across_paths": true,
+    "mod33_residue20": "Empirical low-mean screening signal, not a necessary condition for zeros",
+    "S46_mod7": "Pure C(X,4)+C(Y,6) image is {0,1,2,5,6}; not full modulo 7",
+    "no_posterior_probabilities_without_model": true,
+    "candidate_confirmation": "Full canonical exact enumeration plus independent implementation and nontriviality review",
+    "second_zero_status": "not_found",
+    "external_independent_verification": "open"
   }
 }
