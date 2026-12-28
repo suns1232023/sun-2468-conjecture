@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "baseline_id": "SUN2468-V48.1-POST-IMPLEMENTATION",
+  "purpose": "Canonical definition and evidence baseline; not a daily progress log",
+  "repository": {
+    "url": "https://github.com/suns1232023/sun-2468-conjecture",
+    "default_branch": "main",
+    "reference_commit_sha": "644d9291c15cb411b880aa4af1fb6e0ba724603e",
+    "reference_commit_note": "Previously inspected repository snapshot; update after confirming the merged correction commit.",
+    "documentation_version": "V48.1",
+    "implementation_note": "Post-V48.1 canonical-boundary correction; historical source citations to V23.4 retained"
+  },
+  "problem": {
+    "name": "Sun's (2,4,6,8) binomial representation problem",
+    "oeis_id": "A306477",
+    "definition": "n = C(W,2) + C(X,4) + C(Y,6) + C(Z,8)",
+    "index_minima": {"W": 2, "X": 3, "Y": 5, "Z": 7},
+    "zero_boundary_rule": "Count each permitted zero-valued boundary index exactly once for each degree.",
+    "arithmetic": "exact integer arithmetic",
+    "representation_count": "R(n) counts distinct admissible index tuples (W,X,Y,Z)."
+  },
+  "known_counterexample": {
+    "n_star": 896315812331399,
+    "counts": {"n_star_minus_1": 89, "n_star": 0, "n_star_plus_1": 67},
+    "status": "repository-level computationally verified",
+    "external_independent_reproduction": "open",
+    "formal_proof_status": "not established by repository regression tests",
+    "evidence_class": "COMP_VERIF",
+    "verification_notes": [
+      "The corrected repository verifier reportedly passed exact regression counts.",
+      "Successful CI and repository regression tests do not close independent reproduction item P7."
+    ]
+  },
+  "regression_expectations": [
+    {"input": "1", "expected_R": 1},
+    {"input": "N*-1", "expected_R": 89},
+    {"input": "N*", "expected_R": 0},
+    {"input": "N*+1", "expected_R": 67}
+  ],
+  "evidence_policy": {
+    "candidate": "A search lead that has not passed complete verification.",
+    "computationally_verified": "An exact exhaustive check over all admissible parameter bounds, with reproducible code and logs.",
+    "independently_reproduced": "Verified using a separately implemented computation and recorded evidence.",
+    "formally_verified": "A complete machine-checked proof without unresolved proof gaps.",
+    "rule": "Do not upgrade evidence status without the corresponding supporting artifact."
+  },
+  "open_questions": [
+    {"id": "P7", "topic": "Independent external reproduction of key counts", "status": "open"},
+    {"id": "SECOND_COUNTEREXAMPLE", "topic": "Search for a second independent counterexample", "status": "open"},
+    {"id": "FORMALIZATION", "topic": "End-to-end local formal verification", "status": "open"}
+  ],
+  "operational_rules": {
+    "daily_progress_file": "research/progress.json",
+    "checkpoint_directory": "research/checkpoints/",
+    "report_directory": "research/reports/",
+    "do_not_infer_exhaustive_coverage_from_total_checks": true,
+    "do_not_overwrite_baseline_automatically": true,
+    "on_discrepancy": "Stop claims of confirmation; record the discrepancy, code version, definition, and reproducible evidence for review."
+  }
+}
